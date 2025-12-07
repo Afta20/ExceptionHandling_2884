@@ -27,6 +27,7 @@ class SystemError_2884 extends LoginError_2884 {
         this.name = "SystemError_2884";
     }
 }
+
 const mockUserDB = {
     username: "afreeza",
     password: "password123"
@@ -34,22 +35,25 @@ const mockUserDB = {
 
 function validateInput_2884(username, password) {
     if (!username || !password) {
-        throw new ValidationError_2884("Username atau password tidak boleh kosong!");
+        throw new ValidationError_2884("Username/password kosong");
+    }
+    if (typeof username !== 'string' || typeof password !== 'string') {
+        throw new ValidationError_2884("Input harus berupa string");
     }
     if (username.length < 4) {
-        throw new ValidationError_2884("Username terlalu pendek (min 4 karakter).");
+        throw new ValidationError_2884("Username terlalu pendek (<4 karakter)");
     }
     if (password.length < 6) {
-        throw new ValidationError_2884("Password terlalu pendek (min 6 karakter).");
+        throw new ValidationError_2884("Password terlalu pendek (<6 karakter)");
     }
 }
 
 function authenticate_2884(username, password) {
     if (username !== mockUserDB.username) {
-        throw new AuthError_2884("Username tidak terdaftar.");
+        throw new AuthError_2884("Username tidak terdaftar");
     }
     if (password !== mockUserDB.password) {
-        throw new AuthError_2884("Password salah.");
+        throw new AuthError_2884("Password salah");
     }
 }
 
@@ -59,34 +63,37 @@ const rl = readline.createInterface({
 });
 
 function promptLogin_2884() {
-    console.log("\n--- LOGIN SYSTEM (NPM: 2884) ---");
-    
+    console.log("\n--- LOGIN PAGE (NPM: 2884) ---");
+
     rl.question("Username: ", (username) => {
         rl.question("Password: ", (password) => {
-            let shouldRetry = false;
+            
+            let isSuccess = false;
+
             try {
                 validateInput_2884(username, password);
                 authenticate_2884(username, password);
 
-                console.log(`\nLogin berhasil -> Selamat datang, ${username}!`);
-                rl.close(); 
+                console.log("Login berhasil -> selamat datang");
+                isSuccess = true;
+                rl.close();
 
             } catch (error) {
                 if (error instanceof ValidationError_2884) {
-                    console.error(`[VALIDATION ERROR] ${error.message}`);
+                    console.log(`Error Validasi: ${error.message}`);
                 } else if (error instanceof AuthError_2884) {
-                    console.error(`[AUTH ERROR] ${error.message}`);
+                    console.log(`Error Login: ${error.message}`);
                 } else if (error instanceof SystemError_2884) {
-                    console.error(`[SYSTEM ERROR] ${error.message}`);
+                    console.log(`System Error: ${error.message}`);
                 } else {
-                    console.error(`[UNKNOWN ERROR] ${error.message}`);
+                    const sysErr = new SystemError_2884(error.message);
+                    console.log(`Unexpected Error: ${sysErr.message}`);
                 }
-                shouldRetry = true;
 
             } finally {
-                console.log("--- Proses login selesai (Attempt finished) ---");
-                
-                if (shouldRetry) {
+                console.log("Cleaning up login session...");
+
+                if (!isSuccess) {
                     setTimeout(() => {
                         promptLogin_2884();
                     }, 100);
