@@ -1,23 +1,21 @@
 class SeatNotAvailableError_2884 extends Error {
-    constructor(seat, message) {
-        super(message);
+    constructor(seat) { 
+        super(seat); 
         this.name = "SeatNotAvailableError_2884";
-        this.seat = seat;
-    }
+        this.seat = seat; }
 }
 
 class PaymentFailedError_2884 extends Error {
-    constructor(amount, message) {
-        super(message);
+    constructor(reason) { 
+        super(reason); 
         this.name = "PaymentFailedError_2884";
-        this.amount = amount;
     }
 }
 
 class BookingService_2884 {
-    static validateAge_2884(age, movieRating) {
+    static validateAge_2884(age, movieRating) { 
         if (age < 17 && movieRating === "R") {
-            throw new SeatNotAvailableError_2884(null, `Umur ${age} tahun tidak boleh nonton film R`);
+            throw new SeatNotAvailableError_2884(`Umur ${age} tahun tidak boleh nonton film R`);
         }
     }
 
@@ -26,23 +24,23 @@ class BookingService_2884 {
             setTimeout(() => {
                 const bookedSeats = ["A1", "A2", "A3", "A4", "A5"];
                 if (bookedSeats.includes(seatNumber)) {
-                    reject(new SeatNotAvailableError_2884(seatNumber, `Kursi ${seatNumber} sudah dibooking`));
+                    reject(new SeatNotAvailableError_2884(seatNumber));
                 } else {
                     resolve(true);
                 }
-            }, 500); 
+            }, 100);
         });
     }
 
-    static processPayment_2884(amount) {
+    static async processPayment_2884(amount) {
         return new Promise((resolve, reject) => {
             setTimeout(() => {
                 if (amount < 50000) {
-                    reject(new PaymentFailedError_2884(amount, `Saldo tidak mencukupi (min. Rp50.000)`));
+                    reject(new PaymentFailedError_2884("Saldo tidak mencukupi (min. Rp50.000)"));
                 } else {
                     resolve(true);
                 }
-            }, 500);
+            }, 100);
         });
     }
 
@@ -68,29 +66,29 @@ class BookingService_2884 {
 
 async function testBooking_2884() {
     const tests = [
-        { name: "Budi", age: 15, seat: "A3", rating: "R"},
-        { name: "Andi", age: 20, seat: "A1", rating: "SU"},
-        { name: "Cici", age: 25, seat: "B7", rating: "SU", amount: 30000 },  
-        { name: "Dedi", age: 22, seat: "C5", rating: "SU", amount: 75000 }   
+        { name: "Budi", age: 15, seat: "A3", rating: "R" },
+        { name: "Andi", age: 20, seat: "A1", rating: "SU" },
+        { name: "Cici", age: 25, seat: "B7", rating: "SU", amount: 30000 },
+        { name: "Dedi", age: 22, seat: "C5", rating: "SU", amount: 75000 }
     ];
-
+    
     for (const test of tests) {
         try {
             const result = await BookingService_2884.bookTicket_2884(
-                test.name, test.age, test.seat, test.rating, test.amount
+                test.name, 
+                test.age, 
+                test.seat, 
+                test.rating, 
+                test.amount 
             );
             console.log("Berhasil:", result);
         } catch (error) {
             if (error instanceof SeatNotAvailableError_2884) {
-                if (error.seat) {
-                    console.log(`Kursi/Umur tidak tersedia: ${error.seat}`); 
-                } else {
-                    console.log(`Kursi/Umur tidak tersedia: ${error.message}`); 
-                }
+                console.log(`Kursi/Umur tidak tersedia: ${error.seat}`);
             } else if (error instanceof PaymentFailedError_2884) {
-                console.log(`Pembayaran gagal: Pembayaran gagal: ${error.message}`);
+                console.log(`Pembayaran gagal: ${error.message}`);
             } else {
-                console.log("Error tidak dikenal:", error.message);
+                console.log("Error:", error.message);
             }
         }
     }
