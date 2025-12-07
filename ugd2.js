@@ -1,39 +1,42 @@
 class InvalidSeatFormatError_2884 extends Error {
-    constructor(seat, message) {
-        super(message);
+    constructor(seat) { 
+        super(`Format kursi ${seat} tidak valid. Gunakan huruf+nomer (contoh: A12)`);
         this.name = "InvalidSeatFormatError_2884";
-        this.seat = seat;
+        this.seat = seat; 
     }
 }
 
 class RowNotExistError_2884 extends Error {
-    constructor(row, message) {
-        super(message);
+    constructor(row) { 
+        super(`Baris ${row} tidak ada di layout`);
         this.name = "RowNotExistError_2884";
-        this.row = row;
+        this.row = row; 
     }
 }
 
 class SeatManager_2884 {
-    static parseSeat_2884(seat) {
+    static parseSeat_2884(seat) { 
         const regex = /^[A-J]\d+$/;
         
         if (!regex.test(seat)) {
-            throw new InvalidSeatFormatError_2884(seat, `Format kursi ${seat} tidak valid. Gunakan huruf+nomer (contoh: A12)`);
+            throw new InvalidSeatFormatError_2884(seat);
         }
         
         return seat.charAt(0);
     }
 
-    static loadLayout_2884(row) {
+    static async loadLayout_2884(row) {
         return new Promise((resolve, reject) => {
             setTimeout(() => {
-                if (row > 'J') {
-                    reject(new RowNotExistError_2884(row, `Baris ${row} tidak ada di layout`));
+                if (row > "J") {
+                    reject(new RowNotExistError_2884(row));
+                }
+                else if (row === "ERR") {
+                    reject(new Error("Network Error"));
                 } else {
                     resolve(true);
                 }
-            }, 300);
+            }, 100);
         });
     }
 
@@ -44,13 +47,7 @@ class SeatManager_2884 {
             console.log(`Kursi ${seat} berhasil di-reserve`);
 
         } catch (error) {
-            if (error instanceof InvalidSeatFormatError_2884) {
-                console.log(`Gagal reserve: ${error.message}`);
-            } else if (error instanceof RowNotExistError_2884) {
-                console.log(`Gagal reserve: ${error.message}`); 
-            } else {
-                console.log(`Error: ${error.message}`);
-            }
+            console.log(`Gagal reserve: ${error.message}`);
             throw error;
         } finally {
             console.log("Release seat lock");
@@ -59,7 +56,8 @@ class SeatManager_2884 {
 }
 
 async function testSeatManager_2884() {
-    const testCases = ["A12", "K5", "Z99", "B10", "A1"]; 
+    const testCases = ["A12", "K5", "Z99", "B10", "A1"];
+
     for (const seat of testCases) {
         try {
             await SeatManager_2884.reserveSeat_2884(seat);
